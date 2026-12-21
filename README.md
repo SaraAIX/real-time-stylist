@@ -14,7 +14,7 @@ An AI-powered web application that helps users manage their personal wardrobe an
 ## Overview
 A real-time virtual mouse controller that uses a standard webcam, *OpenCV, **MediaPipe* (single-shot palm detection + 21 3D hand landmarks), and *PyAutoGUI* to replace physical mouse input with bare-hand gestures. Also includes a Genetic Algorithm (ga_optimizer.py) to tune gesture thresholds and cursor smoothing.
 
-## Supported Gestures (Table 6.1)
+## Supported Gestures 
 | # | Function | Gesture |
 |---|----------|---------|
 | 1 | Left Click | Right hand: index & middle up, index touches thumb |
