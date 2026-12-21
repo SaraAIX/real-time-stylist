@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add New Clothing Item</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="{{ url_for('index') }}">THE REAL TIME FASHION STYLIST</a>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('add_item') }}">Add Items</a>
+            <a href="{{ url_for('view_items') }}">View Items</a>
+            <a href="{{ url_for('recommend') }}">AI Recommendation</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="card" style="max-width:540px; margin:0 auto;">
+            <h2>Add New Clothing Item</h2>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, msg in messages %}
+                    <div class="flash {{ category }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+            <form method="POST" enctype="multipart/form-data" action="{{ url_for('add_item') }}">
+                <label>Clothing Type</label>
+                <select name="clothing_type">
+                    <option value="">-- Auto Detect with AI --</option>
+                    {% for ct in clothing_types %}
+                        <option value="{{ ct }}">{{ ct }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Season</label>
+                <select name="season" required>
+                    <option value="">-- Select Season --</option>
+                    {% for s in seasons %}
+                        <option value="{{ s }}">{{ s }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Occasion</label>
+                <select name="occasion" required>
+                    <option value="">-- Any Occasion --</option>
+                    {% for o in occasions %}
+                        <option value="{{ o }}">{{ o }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Upload Image</label>
+                <input type="file" name="image" accept="image/*" required>
+
+                <button type="submit" class="btn btn-primary btn-block">Add Item</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
