@@ -292,4 +292,494 @@ recommendations = {
         "mini dress": ["Heels, Sandals, or Boots", "Small Bag"],
         "cocktail dress": ["Heels", "Clutch", "Elegant Jewelry"],
         "little black dress": ["Heels", "Clutch", "Versatile Jewelry"],
-        "fo
+        "formal dress": ["Elegant Heels", "Clutch", "Statement Jewelry"],
+        "evening gown": ["High Heels", "Elegant Clutch", "Sophisticated Jewelry"],
+        "sundress": ["Sandals or Espadrilles", "Beach Bag", "Sunglasses", "Wide-brimmed Hat"],
+        "sweater dress": ["Boots or Tights + Booties", "Scarf", "Belt (optional)"],
+        "wrap dress": ["Heels or Sandals", "Delicate Jewelry", "Small Purse"],
+        "sheath dress": ["Heeled Pumps", "Structured Bag", "Minimal Jewelry"],
+        "fit and flare dress": ["Heels or Flats", "Shoulder Bag", "Necklace"],
+        "slip dress": ["Sandals or Heels", "Layered Necklace", "Light Jacket (optional)"],
+        "shirt dress": ["Flats, Sandals, or Ankle Boots", "Belt (optional)", "Casual Bag"],
+        "jumpsuit": ["Heels or Flats", "Clutch or Shoulder Bag", "Statement Jewelry"],
+        "romper": ["Sandals or Sneakers", "Casual Bag", "Sunglasses"],
+        "light jacket": ["Layer over tops and dresses", "Versatile shoes"],
+        "windbreaker": ["Casual and sporty outfits", "Sneakers"],
+        "raincoat": ["Waterproof shoes or boots", "Umbrella"],
+        "puffer jacket": ["Casual and warm outfits", "Boots or Sneakers"],
+        "parka": ["Warm and casual outfits", "Boots"],
+        "cape": ["Elegant or fashion-forward outfits", "Heels or boots"],
+        "blazer": ["Dress pants, skirts, or jeans", "Heels or Loafers", "Work or smart casual"],
+        "kurta (women)": ["Leggings, Palazzo, or Salwar", "Juttis or Sandals", "Dupatta (optional)"],
+        "saree (women)": ["Blouse and Petticoat", "Heels", "Clutch", "Traditional Jewelry"],
+        "lehenga (women)": ["Choli and Dupatta", "Heels or Juttis", "Heavy Traditional Jewelry"],
+        "salwar kameez (women)": ["Salwar or Churidar", "Juttis or Sandals", "Dupatta"],
+        "churidar (women)": ["Kurti or Kameez", "Juttis"],
+        "sharara (women)": ["Short Kurti", "Heels or Juttis"],
+        "gharara (women)": ["Short Kurti", "Heels or Juttis"],
+        "tank top (activewear)": ["Leggings or Shorts (activewear)", "Running Shoes"],
+        "sweatshirt (activewear)": ["Track Pants or Leggings (activewear)", "Running Shoes"],
+        "yoga pants": ["Fitted Top or Tank Top", "Barefoot or Yoga Socks"],
+        "capri pants (activewear)": ["T-Shirt or Tank Top", "Sneakers"],
+        "running shorts (activewear)": ["Performance Tee or Tank Top", "Running Shoes"],
+        "bike shorts (activewear)": ["Cycling Jersey or Tank Top", "Cycling Shoes (if applicable)"],
+        "track pants": ["Sweatshirt or Hoodie (activewear)", "Running Shoes"],
+        "zip-up jacket (activewear)": ["Layer over activewear", "Workout Shoes"],
+        "performance tee (activewear)": ["Shorts or Leggings (activewear)", "Running Shoes"],
+        "pajamas": ["For sleep or lounging"],
+        "t-shirt (underwear)": ["Worn under other tops"],
+        "socks": ["Matches shoes (generally)"],
+        "tights": ["Worn with skirts or dresses for warmth or style"],
+        "scarf": ["Depends on the main outfit", "Adds style and warmth"],
+        "hat": ["Depends on the main outfit", "Adds style and sun protection"],
+        "beanie": ["Casual outfits", "Adds warmth"],
+        "cap": ["Casual outfits", "Adds sun protection"],
+        "belt": ["Accentuates the waist or holds up bottoms"],
+        "gloves": ["Adds warmth in cold weather"],
+        "mittens": ["Warmer than gloves for very cold weather"],
+        "handbag": ["Carries essentials", "Adds style"],
+        "tote bag": ["Large and practical for everyday use"],
+        "shoulder bag": ["Carries essentials, worn over the shoulder"],
+        "crossbody bag": ["Hands-free and convenient"],
+        "clutch": ["Small and elegant for evenings or special occasions"],
+        "wristlet": ["Small bag carried around the wrist"],
+        "backpack": ["Carries essentials, worn on the back", "Casual or practical"],
+        "duffel bag": ["Large bag for travel or sports"],
+        "sunglasses": ["Protects eyes from the sun", "Adds style"],
+        "eyeglasses": ["For vision correction", "Can also add style"]
+    }
+}
+
+
+def classify_clothing(image_path):
+    print('process the image using AI ', image_path)
+    image = preprocess(Image.open(image_path)).unsqueeze(0).to(device)
+    text = clip.tokenize(clothing_labels).to(device)
+    with torch.no_grad():
+        logits_per_image, _ = model(image, text)
+        probs = logits_per_image.softmax(dim=-1).cpu().numpy()
+    best_index = probs[0].argmax()
+    return clothing_labels[best_index]
+
+
+# Function to recommend outfits
+def recommend_outfit(gender, clothing_item):
+    gender = gender.lower()
+    clothing_item = clothing_item.lower()
+    if gender not in recommendations:
+        print("Gender not recognized.")
+        return "Gender not recognized"
+    outfit = recommendations[gender].get(clothing_item)
+    if not outfit:
+        print("No recommendations found for this item.")
+        return "No recommendations found for this item"
+    print(f"\nDetected: {gender.title()} - {clothing_item.title()}")
+    print("Recommended Outfit:")
+    recm = 'Recommended Dresses are |'
+    for i in range(len(outfit)):
+        print(f"  - {outfit[i]}")
+        item = outfit[i].lower()
+        for j in ui_list:
+            if j in item:
+                outfit[i] = j
+        recm = recm + "|" + outfit[i]
+    return recm
+
+
+UPLOAD_FOLDER = 'uploads'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+
+def select_random_file(folder_path):
+    files = [f for f in os.listdir(folder_path) if os.path.isfile(os.path.join(folder_path, f))]
+    if not files:
+        return None
+    random_file = random.choice(files)
+    return os.path.join(folder_path, random_file)
+
+
+@app.route('/delete-item', methods=['POST'])
+def delete_item():
+    item_id = request.form['item_id']
+    filename = request.form['filename']
+    season = request.form['season']
+    occasion = request.form['occasion']
+    clothing_type = request.form['clothing_type']
+    user_id = session.get('user_id')
+
+    conn = mysql.connector.connect(host='localhost', user='root', password='root', database='wardrobe')
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM item_details WHERE id = %s AND username = %s", (item_id, user_id))
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    # Delete image file using relative path
+    image_path = os.path.join('static', 'images', str(user_id), season, occasion, clothing_type, filename)
+    if os.path.exists(image_path):
+        os.remove(image_path)
+
+    return redirect(url_for('view_items'))
+
+
+@app.route('/recommend_item', methods=["GET"])
+def recommend_item():
+    item_id = request.args.get('item_id')
+    print("Item ID:", item_id)
+    try:
+        conn = mysql.connector.connect(host='localhost', user='root', password='root', database='wardrobe')
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM item_details WHERE id = %s", (item_id,))
+        user = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        if not user:
+            return "Item not found"
+
+        filename = user['filename']
+        clothing_type = user['clothing_type']
+        season = user['season']
+        occasion = user['occasion']
+
+        user_id = session.get('user_id')
+        gender = session.get('gender')
+        detected_item = clothing_type
+        recm = recommend_outfit(gender, detected_item)
+        prediction_list = recm.split("|")
+        prediction_list.insert(0, "Predicted Dress is " + detected_item)
+
+        recommended_dresses = [
+            item for item in prediction_list if item.strip() and 'Predicted Dress' not in item
+        ]
+
+        dress_img = []
+        for i in recommended_dresses:
+            season_folder = os.path.join("static", "images", str(user_id), season, occasion, i)
+            if os.path.isdir(season_folder):
+                random_file_path = select_random_file(season_folder)
+                dress_img.append(random_file_path)
+
+        return render_template(
+            'aipredict.html',
+            prediction=detected_item,
+            recommended_dresses=recommended_dresses,
+            season=season,
+            occasion=occasion,
+            fname=filename,
+            dress_img=dress_img,
+            image_url=url_for('static', filename=f'images/{user_id}/{season}/{occasion}/{clothing_type}/{filename}')
+        )
+    except mysql.connector.Error as err:
+        print(f"Database Error: {err}")
+        return "Database error occurred."
+    except Exception as e:
+        print(f"General Error: {e}")
+        return "An error occurred."
+
+
+@app.route('/predict', methods=['POST'])
+def predict():
+    if 'file' not in request.files:
+        return redirect(request.url)
+    file = request.files['file']
+    if file.filename == '':
+        return redirect(request.url)
+    if file:
+        filename = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(filename)
+
+        gender = session.get('gender')
+        season = request.form.get("season")
+        occasion = request.form.get("occasion")
+        detected_item = classify_clothing(filename)
+        print(f"\nClothing detected in image: {detected_item}")
+
+        recm = recommend_outfit(gender, detected_item)
+        prediction_list = recm.split("|")
+        prediction_list.insert(0, "Predicted Dress is " + detected_item)
+
+        dress_img = []
+        recommended_dresses = [
+            item for item in prediction_list
+            if item.strip() and 'Predicted Dress' not in item and 'Recommended Dresses' not in item
+        ]
+        for i in recommended_dresses:
+            season_folder = os.path.join("static", "images", str(session['user_id']), season, occasion, i)
+            if os.path.isdir(season_folder):
+                random_file_path = select_random_file(season_folder)
+                dress_img.append(random_file_path)
+
+        return render_template(
+            'aipredict.html',
+            prediction=detected_item,
+            recommended_dresses=recommended_dresses,
+            season=season,
+            occasion=occasion,
+            fname=filename,
+            dress_img=dress_img,
+            image_url=url_for('uploaded_file', filename=file.filename)
+        )
+
+
+@app.route('/save-recommendations', methods=['POST'])
+def save_recommendations():
+    recommended_dresses = session.get('recommended_dresses', [])
+    saved_data = []
+    for idx, dress in enumerate(recommended_dresses):
+        season = request.form.get(f'season_{idx}')
+        occasion = request.form.get(f'occasion_{idx}')
+        saved_data.append({
+            'dress': dress,
+            'season': season,
+            'occasion': occasion
+        })
+
+    for entry in saved_data:
+        print(f"Dress: {entry['dress']}, Season: {entry['season']}, Occasion: {entry['occasion']}")
+
+    return render_template('save_success.html', saved_data=saved_data)
+
+
+def find_clothing_images_from_db(clothing_item, season, gender, occasion=None):
+    sql = "SELECT filename, season FROM images WHERE season = %s AND gender = %s AND clothing_type LIKE %s"
+    params = [season, gender, f"%{clothing_item}%"]
+
+    if occasion:
+        sql += " AND (occasion = %s OR occasion IS NULL)"
+        params.append(occasion)
+
+    try:
+        mc.execute(sql, params)
+        return mc.fetchall()
+    except mysql.connector.Error as err:
+        print(f"Database error during image search: {err}")
+        return []
+
+
+# --- Routes ---
+@app.route('/uploads/<filename>')
+def uploaded_file(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    images = None
+    username = session.get('user')
+    user_gender = session.get('gender')
+    user_id = session.get('user_id')
+
+    if request.method == "POST":
+        clothing_item = request.form.get("clothing_item")
+        season = request.form.get("season")
+        occasion = request.form.get("occasion")
+        form_gender = request.form.get("gender")
+        effective_gender = user_gender or form_gender
+
+        if clothing_item and season and effective_gender:
+            image_info_list = find_clothing_images_from_db(clothing_item, season, effective_gender, occasion)
+
+            if user_id:
+                try:
+                    mc.execute("""
+                        INSERT INTO outfit_history (user_id, input_clothing, occasion, season)
+                        VALUES (%s, %s, %s, %s)
+                    """, (user_id, clothing_item, occasion, season))
+                    db.commit()
+                except mysql.connector.Error as err:
+                    print(f"Error saving search history: {err}")
+                    db.rollback()
+
+            image_urls = []
+            for img_info in image_info_list:
+                relative_path = os.path.join('images', img_info['season'], img_info['filename'])
+                image_urls.append(url_for('static', filename=relative_path))
+
+            images = {"image_urls": image_urls}
+            if not image_urls:
+                images["error"] = (
+                    f"No images found matching criteria: '{clothing_item}' "
+                    f"({effective_gender}, {season}, {occasion or 'Any Occasion'}). "
+                    f"Please check search terms and database records."
+                )
+        elif not effective_gender:
+            images = {"error": "Gender is required. Please select it or log in."}
+        else:
+            missing = []
+            if not clothing_item:
+                missing.append("Clothing Item")
+            if not season:
+                missing.append("Season")
+            images = {"error": f"Missing required fields: {', '.join(missing)}."}
+
+    return render_template("index.html", images=images, username=username, user_gender=user_gender)
+
+
+@app.route("/signup", methods=["GET"])
+def signup_form():
+    return render_template("signup.html")
+
+
+@app.route("/aipredict", methods=["GET"])
+def aipredict():
+    return render_template("aipredict.html")
+
+
+@app.route("/signup", methods=["POST"])
+def signup_submit():
+    first_name = request.form.get("first_name")
+    last_name = request.form.get("last_name")
+    email = request.form.get("email")
+    password = request.form.get("password")  # !!! Hash this password before storing in production !!!
+    gender = request.form.get("gender")
+
+    if not all([first_name, last_name, email, password, gender]):
+        return "Signup failed: All fields are required. <a href='/signup'>Try again</a>"
+
+    try:
+        mc.execute("SELECT id FROM users WHERE email = %s", (email,))
+        if mc.fetchone():
+            return f"Signup failed: Email '{email}' already registered. <a href='/signin'>Sign In?</a> or <a href='/signup'>Try another email</a>"
+
+        mc.execute("""
+            INSERT INTO users (first_name, last_name, email, password, gender)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (first_name, last_name, email, password, gender))
+        db.commit()
+        return redirect(url_for("signin_form"))
+    except mysql.connector.Error as err:
+        db.rollback()
+        print(f"Signup Database Error: {err}")
+        return f"Signup failed due to a database error: {err}. Please try again later."
+    except Exception as e:
+        print(f"Signup General Error: {e}")
+        return "An unexpected error occurred during signup."
+
+
+@app.route("/signin", methods=["GET", "POST"])
+def signin_form():
+    if request.method == "GET":
+        if 'user_id' in session:
+            return redirect(url_for('index'))
+        return render_template("signin.html")
+    elif request.method == "POST":
+        email = request.form.get("email")
+        password = request.form.get("password")  # !!! Verify hashed password here in production !!!
+
+        if not email or not password:
+            return "Login failed: Please enter both email and password. <a href='/signin'>Try again</a>"
+
+        try:
+            mc.execute(
+                "SELECT id, first_name, last_name, gender FROM users WHERE email = %s AND password = %s",
+                (email, password)
+            )
+            user = mc.fetchone()
+            if user:
+                session['user'] = f"{user['first_name']} {user['last_name']}"
+                session['user_id'] = user['id']
+                session['gender'] = user['gender']
+                print(f"User {user['id']} signed in.")
+                return redirect(url_for("index"))
+            else:
+                return "Login failed: Invalid email or password. <a href='/signin'>Try again</a>"
+        except mysql.connector.Error as err:
+            print(f"Signin Database Error: {err}")
+            return "Login failed due to a database error. Please try again later."
+        except Exception as e:
+            print(f"Signin General Error: {e}")
+            return "An unexpected error occurred during signin."
+
+
+@app.route("/add-item", methods=["GET", "POST"])
+def add_item():
+    user_id = session.get('user_id')
+
+    if request.method == "GET":
+        return render_template("add_item.html")
+    elif request.method == "POST":
+        clothing_type = request.form.get("clothing_type")
+        season = request.form.get("season")
+        occasion = request.form.get("occasion")
+        file = request.files.get("image")
+
+        if not all([clothing_type, season, occasion, file]):
+            return "All required fields must be filled. <a href='/add-item'>Try again</a>"
+
+        try:
+            filename = file.filename
+            season_folder = os.path.join("static", "images", str(user_id), season, occasion, clothing_type)
+            if not os.path.exists(season_folder):
+                os.makedirs(season_folder)
+            filepath = os.path.join(season_folder, filename)
+            file.save(filepath)
+
+            mc.execute("""
+                INSERT INTO item_details (username, filename, clothing_type, season, occasion)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (user_id, filename, clothing_type, season, occasion))
+            db.commit()
+            return redirect(url_for("index"))
+        except Exception as e:
+            db.rollback()
+            print(f"Error uploading item: {e}")
+            return "Failed to add item. Please try again later."
+
+
+@app.route("/view-items", methods=["GET", "POST"])
+def view_items():
+    user_id = session.get('user_id')
+    season_filter = request.args.get('season')
+    occasion_filter = request.args.get('occasion')
+
+    query = "SELECT * FROM item_details WHERE username = %s"
+    params = [user_id]
+
+    if season_filter:
+        query += " AND season = %s"
+        params.append(season_filter)
+    if occasion_filter:
+        query += " AND occasion = %s"
+        params.append(occasion_filter)
+
+    mc.execute(query, params)
+    items = mc.fetchall()
+    return render_template("view_items.html", items=items)
+
+
+@app.route("/logout")
+def logout():
+    session.pop('user', None)
+    session.pop('user_id', None)
+    session.pop('gender', None)
+    print("User logged out.")
+    return redirect(url_for("signin_form"))
+
+
+if __name__ == "__main__":
+    basedir = os.path.dirname(os.path.abspath(__file__))
+    static_folder = os.path.join(basedir, 'static')
+    images_folder = os.path.join(static_folder, 'images')
+
+    if not os.path.exists(static_folder):
+        os.makedirs(static_folder)
+    if not os.path.exists(images_folder):
+        os.makedirs(images_folder)
+
+    accessory_static_folder = os.path.join(static_folder, 'accessories')
+    if not os.path.exists(accessory_static_folder):
+        os.makedirs(accessory_static_folder)
+
+    placeholder_path = os.path.join(accessory_static_folder, 'placeholder.jpg')
+    if not os.path.exists(placeholder_path):
+        try:
+           placeholder = Image.new('RGB', (100, 100), color='gray')
+            placeholder.save(placeholder_path)
+        except Exception as e:
+            print(f"Warning: Failed to create placeholder image. Error: {e}")
+
+    atexit.register(lambda: db.close() if db and db.is_connected() else None)
+    app.run(debug=True)
