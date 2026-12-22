@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>StyleSense AI Image Search - View Wardrobe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .item-card {
+            width: 14rem;
+            margin: 12px;
+        }
+        .item-card img {
+            height: 15rem;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <div class="d-flex justify-content-end align-items-center mb-3">
+        <a href="/" class="btn btn-sm btn-outline-danger me-2">Home</a>
+        <a href="/add-item" class="btn btn-sm btn-outline-success me-2">Add Items</a>
+        <a href="/view-items" class="btn btn-sm btn-outline-info me-2">View Items</a>
+        <a href="/aipredict" class="btn btn-sm btn-outline-info">AI Recommendation</a>
+    </div>
+
+    <div class="text-center mb-4">
+        <h1>StyleSense AI Image Search</h1>
+        <p class="text-muted">AI Based Fashion Outfit Recommendation</p>
+    </div>
+
+    <div class="card shadow-sm p-4">
+        <h3 class="text-center mb-4">View Wardrobe</h3>
+
+        <form method="GET" action="/view-items" class="row g-3 justify-content-center mb-4">
+            <div class="col-md-4">
+                <select name="season" class="form-select" onchange="this.form.submit()">
+                    <option value="">Filter by Season</option>
+                    <option value="Summer" {% if request.args.get('season') == 'Summer' %}selected{% endif %}>Summer</option>
+                    <option value="Winter" {% if request.args.get('season') == 'Winter' %}selected{% endif %}>Winter</option>
+                    <option value="Spring" {% if request.args.get('season') == 'Spring' %}selected{% endif %}>Spring</option>
+                    <option value="Autumn" {% if request.args.get('season') == 'Autumn' %}selected{% endif %}>Autumn</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="occasion" class="form-select" onchange="this.form.submit()">
+                    <option value="">Filter by Occasion</option>
+                    <option value="Casual" {% if request.args.get('occasion') == 'Casual' %}selected{% endif %}>Casual</option>
+                    <option value="Formal" {% if request.args.get('occasion') == 'Formal' %}selected{% endif %}>Formal</option>
+                    <option value="Party" {% if request.args.get('occasion') == 'Party' %}selected{% endif %}>Party</option>
+                    <option value="Work" {% if request.args.get('occasion') == 'Work' %}selected{% endif %}>Work</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-center">
+            {% for item in items %}
+            <div class="card item-card shadow-sm text-center">
+                <img src="{{ url_for('static', filename='images/' ~ item.username ~ '/' ~ item.season ~ '/' ~ item.occasion ~ '/' ~ item.clothing_type ~ '/' ~ item.filename) }}"
+                     class="card-img-top" alt="{{ item.clothing_type }}">
+                <div class="card-body">
+                    <h6 class="card-title mb-1">{{ item.clothing_type }}</h6>
+                    <p class="card-text small text-muted mb-1">Season: {{ item.season }}</p>
+                    <p class="card-text small text-muted mb-2">Occasion: {{ item.occasion or 'Any' }}</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{{ url_for('recommend_item', item_id=item.id) }}" class="btn btn-sm btn-primary">Recommend</a>
+                        <form method="POST" action="/delete-item" style="display:inline;">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input type="hidden" name="filename" value="{{ item.filename }}">
+                            <input type="hidden" name="season" value="{{ item.season }}">
+                            <input type="hidden" name="occasion" value="{{ item.occasion }}">
+                            <input type="hidden" name="clothing_type" value="{{ item.clothing_type }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No wardrobe items found. <a href="/add-item">Add your first item</a>.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
