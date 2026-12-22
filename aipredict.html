@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>The Real Time Fashion Stylist</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .preview-img {
+            max-height: 260px;
+            object-fit: contain;
+        }
+        .rec-img {
+            max-height: 180px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container justify-content-center">
+        <a class="navbar-brand fw-bold fs-4" href="/">The Real Time Fashion Stylist</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-end mb-3">
+        <a href="/" class="btn btn-sm btn-outline-danger me-2">Home</a>
+        <a href="/add-item" class="btn btn-sm btn-outline-success me-2">Add Items</a>
+        <a href="/view-items" class="btn btn-sm btn-outline-info">View Items</a>
+    </div>
+
+    <div class="card mx-auto shadow-sm p-4" style="max-width: 720px;">
+        <h4 class="mb-3">Upload an Image for Recommendation</h4>
+        <form method="POST" action="/predict" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="file" class="form-label">Choose an image:</label>
+                <input type="file" id="file" name="file" class="form-control" accept="image/*" required>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label for="season" class="form-label">Season</label>
+                    <select id="season" name="season" class="form-select" required>
+                        <option value="">-- Select Season --</option>
+                        <option value="Summer">Summer</option>
+                        <option value="Winter">Winter</option>
+                        <option value="Spring">Spring</option>
+                        <option value="Autumn">Autumn</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="occasion" class="form-label">Occasion</label>
+                    <select id="occasion" name="occasion" class="form-select" required>
+                        <option value="">-- Any Occasion --</option>
+                        <option value="Casual">Casual</option>
+                        <option value="Formal">Formal</option>
+                        <option value="Party">Party</option>
+                        <option value="Work">Work</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Upload and Predict</button>
+        </form>
+
+        {% if prediction %}
+        <hr class="my-4">
+        <div class="text-center">
+            <h5>Prediction Result:</h5>
+            <p class="fw-semibold fs-5">{{ prediction }}</p>
+            {% if image_url %}
+                <img src="{{ image_url }}" alt="Uploaded Clothing" class="img-fluid preview-img rounded shadow-sm mb-4">
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if recommended_dresses %}
+        <div class="mt-3">
+            <h5 class="text-center bg-secondary-subtle py-2 rounded">Recommended Result:</h5>
+            <ul class="list-group mb-3">
+                {% for item in recommended_dresses %}
+                    <li class="list-group-item text-center">{{ item }}</li>
+                {% endfor %}
+            </ul>
+
+            {% if dress_img %}
+            <div class="d-flex flex-column align-items-center gap-3">
+                {% for img_path in dress_img %}
+                    {% if img_path %}
+                        <img src="/{{ img_path.replace('\\', '/') }}" alt="Recommended item" class="img-fluid rec-img rounded shadow-sm">
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
